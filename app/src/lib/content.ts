@@ -1,7 +1,6 @@
 import { and, asc, desc, eq, inArray, lte } from 'drizzle-orm'
 import { db } from '../db/client'
 import {
-	gameProfiles,
 	links,
 	pageTranslations,
 	postTranslations,
@@ -11,7 +10,6 @@ import {
 	type PageKey,
 } from '../db/schema'
 import type { Lang } from '../i18n'
-import type { GameProfile } from './profile'
 
 // The visitor's language if that text exists, else the Ukrainian one (fallback = true shows a note on the page).
 function pick<T extends { lang: Lang }>(rows: T[], lang: Lang): { row: T; fallback: boolean } | null {
@@ -131,10 +129,4 @@ export async function listProducts(lang: Lang) {
 export async function listLinks(footerOnly = false) {
 	const all = await db.select().from(links).orderBy(asc(links.sort), asc(links.id))
 	return footerOnly ? all.filter((l) => l.inFooter) : all
-}
-
-export async function getGameProfile(discordId: string) {
-	const rows = await db.select().from(gameProfiles).where(eq(gameProfiles.discordId, discordId)).limit(1)
-	const row = rows[0]
-	return row ? { profile: row.data as GameProfile, updatedAt: row.updatedAt } : null
 }

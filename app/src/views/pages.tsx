@@ -1,5 +1,5 @@
 import { avatarUrl } from '../auth/session'
-import { formatDate, formatPrice } from '../i18n'
+import { formatDate, formatDateTime, formatPrice } from '../i18n'
 import type { PostView } from '../lib/content'
 import { excerpt, renderMarkdown } from '../lib/markdown'
 import { pickName, type GameProfile } from '../lib/profile'
@@ -252,7 +252,7 @@ export function ShopPage(props: {
 	)
 }
 
-export function ProfilePage(props: { ctx: ViewCtx; game: { profile: GameProfile; updatedAt: Date } | null }) {
+export function ProfilePage(props: { ctx: ViewCtx; game: { profile: GameProfile; updatedAt: Date; live: boolean } | null }) {
 	const { ctx } = props
 	const { t, lang } = ctx
 	const user = ctx.auth.user!
@@ -328,7 +328,11 @@ export function ProfilePage(props: { ctx: ViewCtx; game: { profile: GameProfile;
 						</section>
 					</>
 				)}
-				{props.game && <p class="muted small">{t('profile.updated', { date: formatDate(props.game.updatedAt, lang) })}</p>}
+				{props.game && (
+					<p class="muted small">
+						{t(props.game.live ? 'profile.updated' : 'profile.stale', { date: formatDateTime(new Date(props.game.updatedAt), lang) })}
+					</p>
+				)}
 			</div>
 		</Layout>
 	)

@@ -47,6 +47,16 @@ export function formatDate(d: Date | string | null | undefined, lang: Lang): str
 	return new Intl.DateTimeFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Kyiv' }).format(date)
 }
 
+export function formatDateTime(d: Date, lang: Lang): string {
+	return new Intl.DateTimeFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', {
+		day: 'numeric',
+		month: 'long',
+		hour: '2-digit',
+		minute: '2-digit',
+		timeZone: 'Europe/Kyiv',
+	}).format(d)
+}
+
 export function formatPrice(minor: number, currency: string, lang: Lang): string {
 	return new Intl.NumberFormat(lang === 'uk' ? 'uk-UA' : 'en-GB', { style: 'currency', currency, maximumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)
 }

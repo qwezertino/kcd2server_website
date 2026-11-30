@@ -51,6 +51,7 @@ export const uk = {
 	'profile.noCharacter': 'Персонажа на сервері ще немає. Зайдіть у гру з цим Discord-акаунтом.',
 	'profile.noData': 'Дані з гри ще не надходили.',
 	'profile.updated': 'Дані гри станом на {date}',
+	'profile.stale': 'Сервер гри зараз недоступний, показано дані станом на {date}',
 	'profile.money': 'Гроші',
 	'profile.groschen': '{n} грошів',
 

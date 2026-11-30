@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
-import { getGameProfile, getPage, listLinks, listPosts, listProducts, getPost } from '../lib/content'
+import { getPage, listLinks, listPosts, listProducts, getPost } from '../lib/content'
+import { gameProfileFor } from '../lib/game-bridge'
 import { AboutLinks, ErrorPage, HomePage, PostListPage, PostPage, ProfilePage, ShopPage, TextPage } from '../views/pages'
 import { rememberLang, viewCtx } from './ctx'
 
@@ -56,5 +57,5 @@ publicRoutes.get('/profile', async (c) => {
 	const ctx = await viewCtx(c)
 	if (!ctx.auth.user) return c.redirect(`/auth/discord?next=${encodeURIComponent(ctx.path)}`)
 	c.header('Cache-Control', 'private, no-store')
-	return c.html(<ProfilePage ctx={ctx} game={await getGameProfile(ctx.auth.user.discordId)} />)
+	return c.html(<ProfilePage ctx={ctx} game={await gameProfileFor(ctx.auth.user.discordId)} />)
 })

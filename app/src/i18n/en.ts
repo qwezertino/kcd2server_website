@@ -52,6 +52,7 @@ export const en: Record<keyof typeof uk, string> = {
 	'profile.noCharacter': 'No character on the server yet. Join the game with this Discord account.',
 	'profile.noData': 'No data from the game yet.',
 	'profile.updated': 'Game data as of {date}',
+	'profile.stale': 'The game server is unavailable right now; showing data as of {date}',
 	'profile.money': 'Money',
 	'profile.groschen': '{n} groschen',
 

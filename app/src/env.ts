@@ -19,6 +19,9 @@ const schema = z.object({
 	DISCORD_GUILD_ID: z.string().default('1557028856018247760'),
 	// roles that open /admin (comma separated Discord role ids)
 	ADMIN_ROLE_IDS: ids,
+	// the game's read-only profile bridge (its docker/site_bridge, reached through the game-tunnel service) and its token
+	GAME_BRIDGE_URL: z.union([z.url(), z.literal('')]).default(''),
+	GAME_BRIDGE_TOKEN: z.string().default(''),
 	// the game servers' key for POST /api/game/profiles
 	GAME_SYNC_TOKEN: z.string().default(''),
 })

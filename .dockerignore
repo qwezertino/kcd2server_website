@@ -5,3 +5,4 @@ app/.env*
 certs
 logs
 .env
+secrets

@@ -50,5 +50,47 @@ services:
       retries: 20
     logging: *logging
 
+  # SSH tunnel to the game's read-only profile bridge (the game repo's docker/site_bridge) on the game host's 127.0.0.1.
+  # The key in ./secrets/game-tunnel may only forward to that one port (restrict,permitopen on the game host); the
+  # forwarded port is open inside this compose network only (app: GAME_BRIDGE_URL=http://game-tunnel:47900).
+  # COMPOSE_PROFILES=game-tunnel in .env turns it on; GAME_TUNNEL_TARGET=user@host.
+  game-tunnel:
+    build: ./tunnel
+    image: iron-crown-game-tunnel
+    profiles: [game-tunnel]
+    restart: unless-stopped
+    init: true
+    command:
+      - -N
+      - -o
+      - BatchMode=yes
+      - -o
+      - IdentitiesOnly=yes
+      - -o
+      - IdentityFile=/secrets/id_ed25519
+      - -o
+      - StrictHostKeyChecking=yes
+      - -o
+      - UserKnownHostsFile=/secrets/known_hosts
+      - -o
+      - ExitOnForwardFailure=yes
+      - -o
+      - ServerAliveInterval=15
+      - -o
+      - ServerAliveCountMax=3
+      - -p
+      - ${GAME_TUNNEL_PORT:-22}
+      - -L
+      - 0.0.0.0:47900:127.0.0.1:${GAME_BRIDGE_REMOTE_PORT:-47900}
+      - ${GAME_TUNNEL_TARGET:-}
+    volumes:
+      - ./secrets/game-tunnel:/secrets:ro
+    read_only: true
+    tmpfs: [/root]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 64m
+    logging: *logging
+
 volumes:
   site-db:

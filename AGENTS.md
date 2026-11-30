@@ -88,16 +88,25 @@
 
 ### Профиль игрока (данные из игры)
 
-Игровая БД на сайт не открывается. Хост игры сам отправляет профили:
+Игровая БД на сайт не открывается. Профиль запрашивается у игры в момент открытия страницы:
 
-1. `scripts/game-profiles.sql` - один SELECT по игровой базе: все игроки с привязанным Discord → JSON
-   (`character`, `faction` + роль, `holdings`, `money`). Формат и проверка - `app/src/lib/profile.ts`.
-2. `scripts/game-profile-sync.sh` (`GAME_DIR`, `SITE_URL`, `GAME_SYNC_TOKEN` или `SITE_ENV`) выполняет его через
-   `docker compose exec db psql` в каталоге игры и шлёт `POST /api/game/profiles` с `Authorization: Bearer
-   GAME_SYNC_TOKEN` и `prune: true` (профили, которых больше нет в выгрузке, удаляются).
-3. Сейчас задумано: cron на dev-VPS каждые 5 минут от **dev-игры** (`make sync-profiles`). Это копия прода на 30.11.2026,
-   не живые данные. Для живых данных скрипт должен работать на прод-VPS с `SITE_URL=https://iron-crown-rp.com` -
-   только с разрешения владельца.
+1. В репозитории игры сервис `site-bridge` (`docker/site_bridge/bridge.py` + `profile.sql`, описание и включение -
+   `../kcd2server/docs/systems/site-bridge.md`): `GET /profile/<discord_id>` с `Authorization: Bearer`, один SELECT в
+   сессии только для чтения, порт только на `127.0.0.1:47900` хоста игры.
+2. Сайт ходит к нему через контейнер `game-tunnel` (`tunnel/Dockerfile`, compose-профиль `game-tunnel`): SSH-туннель
+   под пользователем `sitebridge`, ключ ограничен `restrict,port-forwarding,permitopen="127.0.0.1:47900"`. Ключ и
+   `known_hosts` - в `/home/site/secrets/game-tunnel/` (не в git). В `.env` сайта: `COMPOSE_PROFILES=game-tunnel`,
+   `GAME_TUNNEL_TARGET=sitebridge@<хост игры>`, `GAME_BRIDGE_URL=http://game-tunnel:47900`,
+   `GAME_BRIDGE_TOKEN` (= `SITE_BRIDGE_TOKEN` игры).
+3. `app/src/lib/game-bridge.ts`: таймаут 2,5 с, кэш ответа 60 с (при недоступной игре 15 с), удачный ответ сохраняется в
+   `game_profiles`; игра недоступна → последняя копия с пометкой «Сервер гри зараз недоступний»; игрок отвязан → копия
+   удаляется. Без `GAME_BRIDGE_URL` показывается то, что лежит в `game_profiles`.
+4. Старый путь (до запуска моста на проде): `scripts/game-profiles.sql` + `scripts/game-profile-sync.sh` →
+   `POST /api/game/profiles` (`GAME_SYNC_TOKEN`). Удалить вместе с `GAME_SYNC_TOKEN`, когда мост заработает на проде.
+
+Локальная проверка: мост из worktree игры запускается рядом с локальной БД игры
+(`docker run --network kcd2server_default ... kcd2server-server /opt/site_bridge/bridge.py`, порт `127.0.0.1:47900`),
+сайт - с `GAME_BRIDGE_URL=http://127.0.0.1:47900`.
 
 Карта игровой БД (репозиторий `../kcd2server`, `migrations/*.sql`): `player_discord_links` (discord_id ↔ player_id, 1:1),
 `players` (`char_name`, `nickname`; аккаунт = персонаж, `char_name` NULL = персонаж не создан), `domain_members`
@@ -130,8 +139,8 @@
    - **даёт владелец** (Developer Portal → OAuth2 → Client Secret) и добавляет там Redirect
    `https://iron-crown-rp.com/auth/discord/callback`. Без них сайт работает, вход отвечает 503.
 3. `make up` (сборка, миграции при старте), затем проверить `https://iron-crown-rp.com`.
-4. Синхронизация профилей с dev-игры: `make sync-profiles`, затем cron
-   `*/5 * * * * root cd /home/site && make -s sync-profiles >> /var/log/iron-crown-profile-sync.log 2>&1`.
+4. Профили: пока мост на проде не запущен, лежит разовая выгрузка с dev-игры (`make sync-profiles`). Живые профили -
+   мост `site-bridge` и туннель `game-tunnel` (раздел «Профиль игрока»).
 5. Обновление потом: `make deploy` (pull, пересборка, миграции при старте, reload nginx).
 
 ## Локальная разработка
@@ -164,7 +173,7 @@ bun x tsc --noEmit              # типы
 1. Запуск каркаса на сервере (раздел выше), Discord OAuth от владельца.
 2. Владелец наполняет тексты: главная, правила, «Про нас», ссылки, первые новости.
 3. Загрузка картинок в админке (сейчас только URL) - хранить на сервере, отдавать через `/static/uploads` или nginx.
-4. Профили с прода - только с разрешения (скрипт на прод-VPS или модуль игры).
+4. Профили с прода: мост `site-bridge` на прод-VPS и туннель `game-tunnel` (раздел «Профиль игрока») - по слову владельца.
 5. Магазин: решения владельца - платёжка (plata by mono / LiqPay / WayForPay, нужен ФОП), что продаём, правила KCD:MP и
    Warhorse о монетизации. Схема выдачи: заказ «к выдаче» на сайте → прод-сервер игры сам забирает оплаченные заказы по
    HTTPS с токеном (`/api/game/orders`), выдаёт в памяти, подтверждает; повторная выдача невозможна; на проде не
