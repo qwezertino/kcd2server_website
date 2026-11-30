@@ -1,0 +1,19 @@
+# iron-crown-rp.com: nginx behind Cloudflare (proxied, SSL Full strict, Cloudflare Origin Certificate in certs/).
+# Host network so ufw sees ports 80/443 (Docker-published ports bypass ufw); ufw lets in only Cloudflare's ranges.
+services:
+  nginx:
+    image: nginx:1.28-alpine
+    network_mode: host
+    restart: unless-stopped
+    ulimits:
+      nofile: { soft: 65535, hard: 65535 }
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./nginx/cloudflare-realip.conf:/etc/nginx/cloudflare-realip.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+      - ./html:/usr/share/nginx/html:ro
+      - ./logs:/var/log/nginx
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }

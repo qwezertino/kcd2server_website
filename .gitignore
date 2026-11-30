@@ -1,0 +1,10 @@
+# secrets and runtime state, never in git
+certs/*
+!certs/.gitkeep
+logs/*
+!logs/.gitkeep
+.env
+.cf-applied
+nginx/cloudflare-realip.conf
+nginx/cloudflare-realip.conf.new
+node_modules/
