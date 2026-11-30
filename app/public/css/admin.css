@@ -1,0 +1,82 @@
+/* Admin: the site's palette, a plain working layout. */
+body.admin { flex-direction: row; font-size: 16px; }
+.admin-side {
+	width: 230px;
+	flex: 0 0 230px;
+	min-height: 100vh;
+	position: sticky;
+	top: 0;
+	align-self: flex-start;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	padding: 18px 14px;
+	background: linear-gradient(180deg, #2b1f15, #18110c);
+	border-right: 1px solid var(--gold-dark);
+}
+.admin-side .brand { font-size: 1.2rem; }
+.admin-side nav { display: flex; flex-direction: column; gap: 2px; }
+.admin-side nav a { color: var(--light); padding: 7px 10px; border-radius: 3px; font-family: var(--head); font-weight: 600; font-size: 1.08rem; }
+.admin-side nav a:hover { background: var(--oak-3); text-decoration: none; color: var(--gold-bright); }
+.admin-side nav a.active { background: var(--oak-3); color: var(--gold-bright); box-shadow: inset 3px 0 0 var(--gold); }
+.admin-user { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--light-soft); margin-top: auto; }
+.admin-side-foot { display: flex; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
+.admin-side-foot a.active { color: var(--light); font-weight: 700; }
+.admin-main { flex: 1; min-width: 0; padding: 24px 32px 60px; max-width: 1100px; }
+.admin-main h1 { margin: 0 0 18px; color: var(--gold-bright); font-size: 2rem; }
+.admin-main h2 { color: var(--gold-bright); }
+.flash { padding: 10px 14px; border-radius: 3px; margin-bottom: 16px; }
+.flash-ok { background: rgba(80, 140, 70, 0.2); border: 1px solid #5d8f4f; }
+.flash-error { background: rgba(139, 42, 28, 0.25); border: 1px solid var(--wax-bright); }
+.stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+.stat { background: var(--oak-2); border: 1px solid var(--oak-3); border-radius: 4px; padding: 14px 20px; min-width: 170px; display: flex; flex-direction: column; }
+.stat b { font-family: var(--head); font-size: 2rem; color: var(--gold-bright); line-height: 1.1; }
+.stat span { color: var(--light-soft); font-size: 0.9rem; }
+.table { width: 100%; border-collapse: collapse; background: var(--oak-2); border: 1px solid var(--oak-3); }
+.table th, .table td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--oak-3); }
+.table th { font-family: var(--head); color: var(--gold); font-size: 1.02rem; }
+.table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+.table .actions { text-align: right; }
+.editor { display: flex; flex-direction: column; gap: 14px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-size: 0.9rem; color: var(--light-soft); }
+.field input, .field textarea, .field select, .link-row input, .link-row select {
+	font: inherit;
+	color: var(--light);
+	background: #130e0a;
+	border: 1px solid var(--oak-3);
+	border-radius: 3px;
+	padding: 8px 10px;
+}
+.field textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.92rem; line-height: 1.5; resize: vertical; }
+.field input:focus, .field textarea:focus, .field select:focus, .link-row input:focus { outline: none; border-color: var(--gold); }
+.field .btn-small { align-self: flex-start; }
+.md-preview { background: var(--parchment); color: var(--ink); border-radius: 3px; padding: 14px 18px; border: 1px solid var(--parchment-edge); }
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--wax); }
+.btn-small { font-size: 0.95rem; padding: 5px 12px; }
+.btn-danger { color: #f3c8bd; border-color: #7a2a1d; background: linear-gradient(180deg, #3a1a14, #26110d); }
+.btn-danger:hover { color: #fff; border-color: var(--wax-bright); }
+.form-actions { display: flex; gap: 12px; }
+.delete-form { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--oak-3); }
+.lang-tabs { border: 1px solid var(--oak-3); border-radius: 4px; background: rgba(0, 0, 0, 0.15); }
+.tab-bar { display: flex; border-bottom: 1px solid var(--oak-3); }
+.tab-bar button { font: inherit; font-family: var(--head); font-weight: 700; font-size: 1.05rem; padding: 8px 18px; background: none; color: var(--light-soft); border: 0; border-bottom: 2px solid transparent; cursor: pointer; }
+.tab-bar button.active { color: var(--gold-bright); border-bottom-color: var(--gold); }
+.tab-panel { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.subnav { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+.subnav a { padding: 5px 12px; border: 1px solid var(--oak-3); border-radius: 3px; color: var(--light); }
+.subnav a.active { border-color: var(--gold); color: var(--gold-bright); }
+.links-editor { display: flex; flex-direction: column; gap: 8px; }
+.link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--oak-2); border: 1px solid var(--oak-3); padding: 8px 10px; border-radius: 4px; }
+.link-row input[name='label'] { width: 170px; }
+.link-row input[name='url'] { flex: 1; min-width: 220px; }
+.link-row .narrow { width: 80px; }
+@media (max-width: 800px) {
+	body.admin { flex-direction: column; }
+	.admin-side { position: static; width: 100%; flex-basis: auto; min-height: 0; }
+	.admin-side nav { flex-direction: row; flex-wrap: wrap; }
+	.admin-main { padding: 18px 16px 48px; }
+	.grid-2 { grid-template-columns: 1fr; }
+}

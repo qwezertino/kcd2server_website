@@ -1,0 +1,7 @@
+**/node_modules
+app/public/fonts
+app/.env*
+.git
+certs
+logs
+.env

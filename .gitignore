@@ -8,3 +8,5 @@ logs/*
 nginx/cloudflare-realip.conf
 nginx/cloudflare-realip.conf.new
 node_modules/
+app/public/fonts/
+app/.env*
