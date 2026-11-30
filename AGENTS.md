@@ -34,13 +34,13 @@
 | `Dockerfile` | образ `app`: `oven/bun:1.3.12-alpine`, prod-зависимости, шрифты копируются при сборке |
 | `nginx/` | `nginx.conf` (real IP из `CF-Connecting-IP`, лимиты), `conf.d/site.conf` (www/http → https://iron-crown-rp.com, чужие имена и голый IP отбрасываются, всё проксируется в app) |
 | `scripts/update-cloudflare-ips.sh` | диапазоны Cloudflare → `nginx/cloudflare-realip.conf` + правила ufw 80/443; cron раз в неделю |
-| `scripts/game-profiles.sql`, `scripts/game-profile-sync.sh` | выгрузка профилей игроков из БД игры → `POST /api/game/profiles` |
+| `tunnel/Dockerfile` | образ `game-tunnel`: SSH-туннель к мосту профилей игры (раздел «Профиль игрока») |
 | `app/src/index.tsx` | Hono-приложение: заголовки безопасности (CSP и др.), статика `/static`, маршруты, ошибки, миграции при старте |
 | `app/src/env.ts` | переменные окружения (zod), падает при старте, если чего-то нет |
 | `app/src/db/schema.ts` | схема Drizzle; `app/drizzle/` - сгенерированные SQL-миграции (в git) |
 | `app/src/i18n/` | `uk.ts` (основной), `en.ts` (тип требует те же ключи), `index.ts` (выбор языка, даты, цены) |
 | `app/src/auth/` | `discord.ts` (OAuth, роли через бота), `session.ts` (сессии, middleware, `isAdmin`) |
-| `app/src/routes/` | `public.tsx` (`/uk/*`, `/en/*`), `auth.ts` (`/auth/*`), `admin.tsx` (`/admin/*`), `game.ts` (`/api/game/*`), `ctx.ts` (общий контекст страниц) |
+| `app/src/routes/` | `public.tsx` (`/uk/*`, `/en/*`), `auth.ts` (`/auth/*`), `admin.tsx` (`/admin/*`), `ctx.ts` (общий контекст страниц) |
 | `app/src/views/` | `layout.tsx` (шапка, меню, язык, профиль, подвал), `pages.tsx` (публичные страницы), `admin.tsx` (админка) |
 | `app/src/lib/` | `content.ts` (запросы контента с откатом на uk), `markdown.ts` (marked + sanitize-html), `profile.ts` (формат профиля из игры), `slug.ts`, `time.ts` (киевское время в формах) |
 | `app/public/img/` | герб проекта (корона над готической «C» со львом, исходник от владельца 2000×2000 с прозрачным фоном): `logo-160.png`, `logo-400.png` (компонент `Logo` в `views/layout.tsx`), `favicon-64.png`, `apple-touch-icon.png`, `og.png` (превью ссылок 1200×630) |
@@ -104,8 +104,6 @@
 4. Работает на проде с 30.11.2026: мост на прод-VPS (`/home/kcd2server`, `COMPOSE_PROFILES=discord-bot,site-bridge`),
    пользователь `sitebridge` (ключ только с `77.216.140.20`, `/etc/ssh/sshd_config.d/70-sitebridge.conf`), туннель на
    dev-VPS (`/home/site/secrets/game-tunnel/`). Проверка: `docker compose logs game-tunnel` (пусто = соединение есть).
-5. Старый путь, больше не нужен: `scripts/game-profiles.sql` + `scripts/game-profile-sync.sh` → `POST /api/game/profiles`
-   (`GAME_SYNC_TOKEN`). Можно удалить вместе с `GAME_SYNC_TOKEN` и целью `make sync-profiles`.
 
 Локальная проверка: мост из worktree игры запускается рядом с локальной БД игры
 (`docker run --network kcd2server_default ... kcd2server-server /opt/site_bridge/bridge.py`, порт `127.0.0.1:47900`),
@@ -136,7 +134,7 @@
 ### Первый запуск каркаса на сервере (ещё не сделан на 30.11.2026)
 
 1. Ветка с каркасом в `main`, на сервере `cd /home/site && git pull --ff-only`.
-2. `/home/site/.env` из `.env.example` (`chmod 600`): `POSTGRES_PASSWORD` и `GAME_SYNC_TOKEN` - `openssl rand -hex 32`;
+2. `/home/site/.env` из `.env.example` (`chmod 600`): `POSTGRES_PASSWORD` - `openssl rand -hex 32`;
    `DISCORD_BOT_TOKEN` - тот же, что в `/home/kcd2server-dev/.env` (скопировать файлом, не печатая);
    `DISCORD_CLIENT_ID` = id приложения бота (`1565031329429725204`, уточнить в Developer Portal) и `DISCORD_CLIENT_SECRET`
    - **даёт владелец** (Developer Portal → OAuth2 → Client Secret) и добавляет там Redirect
@@ -158,7 +156,6 @@ PORT=3311
 PUBLIC_URL=http://localhost:3311
 DATABASE_URL=postgres://site:site@127.0.0.1:55432/site
 ADMIN_ROLE_IDS=111111
-GAME_SYNC_TOKEN=test-token-123
 EOF
 bun run build:assets            # шрифты в public/fonts
 set -a; . ./.env.local; set +a; bun --watch src/index.tsx
@@ -172,14 +169,11 @@ bun x tsc --noEmit              # типы
 
 ## Что дальше
 
-1. Запуск каркаса на сервере (раздел выше), Discord OAuth от владельца.
-2. Владелец наполняет тексты: главная, правила, «Про нас», ссылки, первые новости.
-3. Загрузка картинок в админке (сейчас только URL) - хранить на сервере, отдавать через `/static/uploads` или nginx.
-4. Профили с прода работают (мост + туннель). Убрать старую выгрузку (`scripts/game-profile*`, `/api/game/profiles`).
-5. Магазин: решения владельца - платёжка (plata by mono / LiqPay / WayForPay, нужен ФОП), что продаём, правила KCD:MP и
+1. Владелец наполняет тексты: главная, правила, «Про нас», ссылки, первые новости.
+2. Загрузка картинок в админке (сейчас только URL) - хранить на сервере, отдавать через `/static/uploads` или nginx.
+3. Магазин: решения владельца - платёжка (plata by mono / LiqPay / WayForPay, нужен ФОП), что продаём, правила KCD:MP и
    Warhorse о монетизации. Схема выдачи: заказ «к выдаче» на сайте → прод-сервер игры сам забирает оплаченные заказы по
    HTTPS с токеном (`/api/game/orders`), выдаёт в памяти, подтверждает; повторная выдача невозможна; на проде не
    открываются порты.
-6. Админка игры через Discord (вместо пароля панели) - через сайт и защищённый канал к игре.
-7. SEO: `sitemap.xml`, RSS новостей и обновлений, Open Graph картинки.
-8. Папку `html/` (старая заглушка) удалить из репозитория - она больше не используется.
+4. Админка игры через Discord (вместо пароля панели) - через сайт и защищённый канал к игре.
+5. SEO: `sitemap.xml`, RSS новостей и обновлений, Open Graph картинки.

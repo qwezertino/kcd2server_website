@@ -6,7 +6,7 @@ import { en } from '../src/i18n/en'
 import { uk } from '../src/i18n/uk'
 import { renderMarkdown } from '../src/lib/markdown'
 import { resolveGameProfile, type BridgeAnswer } from '../src/lib/game-bridge'
-import { gameProfileBatchSchema, pickName } from '../src/lib/profile'
+import { gameProfileSchema, pickName } from '../src/lib/profile'
 import { slugify, validSlug } from '../src/lib/slug'
 import { fromKyivInput, toKyivInput } from '../src/lib/time'
 
@@ -87,30 +87,24 @@ describe('auth helpers', () => {
 	})
 })
 
-describe('game profile payload', () => {
-	test('accepts the export shape, rejects bad ids', () => {
-		const ok = gameProfileBatchSchema.safeParse({
-			profiles: [
-				{
-					discord_id: '100000000000000002',
-					character: { name: 'Ян', nickname: null },
-					faction: { name: 'Дім', kind: 'society', role_key: 'elder', role: { uk: 'Староста', en: 'Village elder' }, role_title: null, is_leader: false },
-					holdings: [{ kind: 'cart', name: '', n: 1 }, { kind: 'site', name: { uk: 'Білани', en: 'Bylany' }, n: 1 }],
-					money: { purse: 12.5, stash: 0 },
-				},
-			],
+describe('game profile shape', () => {
+	test('accepts the bridge answer, rejects bad ids', () => {
+		const ok = gameProfileSchema.safeParse({
+			discord_id: '100000000000000002',
+			character: { name: 'Ян', nickname: null },
+			faction: { name: 'Дім', kind: 'society', role_key: 'elder', role: { uk: 'Староста', en: 'Village elder' }, role_title: null, is_leader: false },
+			holdings: [{ kind: 'cart', name: '', n: 1 }, { kind: 'site', name: { uk: 'Білани', en: 'Bylany' }, n: 1 }],
+			money: { purse: 12.5, stash: 0 },
 		})
 		expect(ok.success).toBe(true)
-		expect(gameProfileBatchSchema.safeParse({ profiles: [{ discord_id: 'abc', character: null, faction: null }] }).success).toBe(false)
+		expect(gameProfileSchema.safeParse({ discord_id: 'abc', character: null, faction: null }).success).toBe(false)
 		expect(pickName({ uk: 'Білани', en: 'Bylany' }, 'en')).toBe('Bylany')
 		expect(pickName({ uk: 'Білани', en: null }, 'en')).toBe('Білани')
 	})
 })
 
 describe('game bridge', () => {
-	const profile = gameProfileBatchSchema.parse({
-		profiles: [{ discord_id: '123456789', character: { name: 'Ян' }, faction: null, holdings: [], money: { purse: 5, stash: 0 } }],
-	}).profiles[0]!
+	const profile = gameProfileSchema.parse({ discord_id: '123456789', character: { name: 'Ян' }, faction: null, holdings: [], money: { purse: 5, stash: 0 } })
 	const stored = { profile, updatedAt: new Date('2026-11-30T10:00:00Z') }
 	const now = new Date('2026-11-30T12:00:00Z')
 	function deps(answer: BridgeAnswer, have: typeof stored | null = stored) {

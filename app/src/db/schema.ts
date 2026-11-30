@@ -143,7 +143,7 @@ export const links = pgTable('links', {
 	inFooter: boolean('in_footer').notNull().default(true),
 })
 
-// What the game told us about a Discord account: characters, faction, holdings (scripts/game-profile-sync.sh).
+// What the game told us about a Discord account: characters, faction, holdings (the last answer of the game's site-bridge, src/lib/game-bridge.ts).
 // The shape is GameProfile in src/lib/profile.ts.
 export const gameProfiles = pgTable('game_profiles', {
 	discordId: text('discord_id').primaryKey(),

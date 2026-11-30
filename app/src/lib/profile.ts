@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-// What a game server sends about one Discord account (scripts/game-profile-sync.sh builds it from the game's database).
+// One player's profile as the game's site-bridge sends it (the game repo's docker/site_bridge/profile.sql).
 // Names that the game keeps in two languages come as { uk, en }.
 const named = z.union([z.string(), z.object({ uk: z.string().nullish(), en: z.string().nullish() })])
 
@@ -31,8 +31,6 @@ export const gameProfileSchema = z.object({
 	money: z.object({ purse: z.number().default(0), stash: z.number().default(0) }).nullish(),
 })
 export type GameProfile = z.infer<typeof gameProfileSchema>
-
-export const gameProfileBatchSchema = z.object({ profiles: z.array(gameProfileSchema).max(5000) })
 
 export function pickName(v: z.infer<typeof named> | null | undefined, lang: 'uk' | 'en'): string {
 	if (!v) return ''

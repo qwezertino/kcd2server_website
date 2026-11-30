@@ -22,8 +22,6 @@ const schema = z.object({
 	// the game's read-only profile bridge (its docker/site_bridge, reached through the game-tunnel service) and its token
 	GAME_BRIDGE_URL: z.union([z.url(), z.literal('')]).default(''),
 	GAME_BRIDGE_TOKEN: z.string().default(''),
-	// the game servers' key for POST /api/game/profiles
-	GAME_SYNC_TOKEN: z.string().default(''),
 })
 
 export type Env = z.infer<typeof schema>

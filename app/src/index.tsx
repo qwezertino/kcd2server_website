@@ -9,7 +9,6 @@ import { pickLang } from './i18n'
 import { adminRoutes } from './routes/admin'
 import { authRoutes } from './routes/auth'
 import { viewCtx } from './routes/ctx'
-import { gameRoutes } from './routes/game'
 import { publicRoutes } from './routes/public'
 import { ErrorPage } from './views/pages'
 import { getCookie } from 'hono/cookie'
@@ -50,7 +49,6 @@ app.get('/healthz', async (c) => {
 	return c.text('ok')
 })
 
-app.route('/api/game', gameRoutes)
 
 app.use('*', sessionMiddleware)
 app.route('/auth', authRoutes)
