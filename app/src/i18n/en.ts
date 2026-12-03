@@ -35,6 +35,7 @@ export const en: Record<keyof typeof uk, string> = {
 	'home.latestChangelog': 'Latest updates',
 
 	'page.notFilled': 'This page has not been written yet.',
+	'rules.contents': 'Contents',
 
 	'shop.soon': 'Soon',
 	'shop.empty': 'No items yet.',

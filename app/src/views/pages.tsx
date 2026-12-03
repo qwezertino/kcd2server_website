@@ -3,6 +3,7 @@ import { formatDate, formatDateTime, formatPrice } from '../i18n'
 import type { PostView } from '../lib/content'
 import { excerpt, renderMarkdown } from '../lib/markdown'
 import { pickName, type GameProfile } from '../lib/profile'
+import { renderRules } from '../lib/rules'
 import { Layout, Logo, Ornament, SocialIcon, type ViewCtx } from './layout'
 
 function Markdown({ md }: { md: string }) {
@@ -199,6 +200,40 @@ export function TextPage(props: {
 				)}
 			</article>
 			{props.after as never}
+		</Layout>
+	)
+}
+
+// The rules: contents of the sections, then the text with an anchor on every rule (#rule-2-1).
+export function RulesPage(props: { ctx: ViewCtx; page: { title: string; bodyMd: string; fallback: boolean } | null }) {
+	const { ctx, page } = props
+	const title = page?.title || ctx.t('nav.rules')
+	const rules = page ? renderRules(page.bodyMd) : null
+	return (
+		<Layout ctx={ctx} title={title}>
+			<SectionTitle>{title}</SectionTitle>
+			{rules && rules.toc.length > 1 && (
+				<nav class="card rules-toc" aria-label={ctx.t('rules.contents')}>
+					<h2 class="card-title">{ctx.t('rules.contents')}</h2>
+					<ol>
+						{rules.toc.map((s) => (
+							<li>
+								<a href={`#${s.id}`}>{s.title}</a>
+							</li>
+						))}
+					</ol>
+				</nav>
+			)}
+			<article class="card article rules">
+				{page && rules ? (
+					<>
+						<FallbackNote ctx={ctx} show={page.fallback} />
+						<div class="prose" dangerouslySetInnerHTML={{ __html: rules.html }} />
+					</>
+				) : (
+					<p class="empty">{ctx.t('page.notFilled')}</p>
+				)}
+			</article>
 		</Layout>
 	)
 }

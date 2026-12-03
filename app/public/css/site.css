@@ -288,6 +288,17 @@ h1, h2, h3 { font-family: var(--head); font-weight: 700; letter-spacing: 0.02em;
 .prose img { border-radius: 2px; }
 .prose ol, .prose ul { padding-left: 1.4em; }
 
+/* ---- rules ---- */
+.rules-toc { margin-bottom: 24px; }
+.rules-toc ol { margin: 0; padding-left: 1.4em; columns: 2 240px; column-gap: 32px; }
+.rules-toc li { margin: 2px 0; break-inside: avoid; }
+.rules .prose h2 { scroll-margin-top: 16px; }
+.rules .prose p.rule { margin: 0.7em 0; padding: 4px 0 4px 10px; border-left: 2px solid transparent; scroll-margin-top: 16px; }
+.rules .prose p.rule:target { border-left-color: var(--wax); background: rgba(201, 163, 91, 0.18); }
+.rules .prose a.rule-code { font-weight: 700; color: var(--wax); }
+.rules .prose a.rule-code:hover { text-decoration: underline; }
+.rules .prose .rule-penalty { display: inline-block; margin-top: 4px; padding: 1px 8px; font-size: 0.93rem; color: var(--wax); background: rgba(139, 42, 28, 0.08); border-left: 2px solid var(--wax); }
+
 /* ---- shop ---- */
 .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
 .product { display: flex; flex-direction: column; margin: 0; }

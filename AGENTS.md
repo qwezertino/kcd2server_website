@@ -42,7 +42,9 @@
 | `app/src/auth/` | `discord.ts` (OAuth, роли через бота), `session.ts` (сессии, middleware, `isAdmin`) |
 | `app/src/routes/` | `public.tsx` (`/uk/*`, `/en/*`), `auth.ts` (`/auth/*`), `admin.tsx` (`/admin/*`), `ctx.ts` (общий контекст страниц) |
 | `app/src/views/` | `layout.tsx` (шапка, меню, язык, профиль, подвал), `pages.tsx` (публичные страницы), `admin.tsx` (админка) |
-| `app/src/lib/` | `content.ts` (запросы контента с откатом на uk), `markdown.ts` (marked + sanitize-html), `profile.ts` (формат профиля из игры), `slug.ts`, `time.ts` (киевское время в формах) |
+| `app/src/lib/` | `content.ts` (запросы контента с откатом на uk), `markdown.ts` (marked + sanitize-html), `rules.ts` (правила: Google-док → Markdown, Markdown → текст для бота, якоря и оглавление), `discord-import.ts` (сообщения Discord → посты), `profile.ts` (формат профиля из игры), `slug.ts`, `time.ts` (киевское время в формах) |
+| `app/scripts/import-content.ts` | импорт контента: `discord` (каналы → новости и оновлення), `rules` (Google-док → страница правил), раздел «Импорт контента» |
+| `app/public/media/discord/` | картинки постов из Discord (WebP, имя = хэш исходника), в git |
 | `app/public/img/` | герб проекта (корона над готической «C» со львом, исходник от владельца 2000×2000 с прозрачным фоном): `logo-160.png`, `logo-400.png` (компонент `Logo` в `views/layout.tsx`), `favicon-64.png`, `apple-touch-icon.png`, `og.png` (превью ссылок 1200×630) |
 | `app/public/` | `css/site.css` (тема), `css/admin.css`, `js/site.js` (закрытие выпадашек), `js/admin.js` (вкладки языков, предпросмотр Markdown, подтверждения), `favicon.svg` (старый, больше не подключён); `fonts/` генерируется |
 | `app/tests/` | логические тесты (`bun test`) |
@@ -52,7 +54,8 @@
 - `/` → `/uk` или `/en` (cookie `lang`, затем `Accept-Language`, по умолчанию uk). Переключатель языка в шапке ведёт на
   ту же страницу на другом языке.
 - `/{lang}` главная (вступление = страница `home` из админки, последние новости и обновления), `/{lang}/news`,
-  `/{lang}/news/:slug`, `/{lang}/changelog`, `/{lang}/changelog/:slug`, `/{lang}/rules`, `/{lang}/shop` (каталог, покупки
+  `/{lang}/news/:slug`, `/{lang}/changelog`, `/{lang}/changelog/:slug`, `/{lang}/rules` (оглавление, якорь у каждого
+  правила `#rule-2-1`), `/{lang}/rules.txt` (правила простым текстом для бота), `/{lang}/shop` (каталог, покупки
   пока выключены, кнопка «Скоро»), `/{lang}/about` (страница `about` + ссылки на соцсети), `/{lang}/profile` (после входа).
 - Справа вверху: выбор языка и кнопка «Увійти через Discord» или меню профиля (Профіль, Адмін-панель для админов, Вийти).
 - Текст на английском не заполнен → показывается украинский с пометкой.
@@ -117,6 +120,29 @@
 `domain_residence`→`domain_sites` (место проживания), `private_businesses`→`business_points`/`business_types`,
 `domain_workshop_leases`, `domain_state.owner_group_id` (сёла/замки фракции), деньги: `economy_accounts`
 (`kind='player'`, `balance_tenths`/10 = гроши) + `player_stash_money.amount_tenths`.
+
+### Правила и бот игры
+
+Правила - страница `rules` в админке (Markdown). Бот модерации игры (`../kcd2server/docker/discord_bot/rules.py`) читал
+текстовый экспорт Google-дока; `/uk/rules.txt` отдаёт правила в том же виде (`rulesPlainText` в `lib/rules.ts`), его
+парсер находит те же 67 правил, что и в доке (проверено 03.12.2026). Чтобы бот брал правила с сайта, в игре
+`discord_moderation_config.rules_url` = `https://iron-crown-rp.com/uk/rules.txt` (ещё не переключено). Формат при правке:
+
+- `## Раздел` - заголовок раздела; бот читает от «Основні положення» до «Рекомендації ...»;
+- правило - абзац `**2.1.** Текст`, его следующие строки идут без пустой строки; строка `**Покарання:** ...` сразу под
+  правилом - наказание, которое предложит бот;
+- пустые строки только между правилами и вокруг заголовков: бот считает названием раздела строку после пустой, если это
+  не правило и не пункт списка.
+
+### Импорт контента
+
+`bun scripts/import-content.ts discord|rules [--dry] [--force]` (из `app/`, нужны `DATABASE_URL`, для `discord` -
+`DISCORD_BOT_TOKEN`). `discord`: каналы «оголошення» `1557052971450105997` → новости, «dev-log» `1557052916072841216`
+→ оновлення; части одного сообщения склеиваются, пинги и эмодзи убираются, упоминания → имена, картинки скачиваются в
+`public/media/discord/`. Пост с тем же slug не трогается без `--force`, повторный запуск добавляет только новые
+сообщения. Заголовки для сообщений без своего - словарь `TITLES` в скрипте. `rules`: заменяет украинский текст
+страницы правил текстом Google-дока. Порядок для прода: запуск локально (новые картинки в git), коммит, `make deploy`,
+затем на сервере `docker compose exec app bun scripts/import-content.ts discord` (и `rules` при необходимости).
 
 ## Инфраструктура
 

@@ -34,6 +34,7 @@ export const uk = {
 	'home.latestChangelog': 'Останні оновлення',
 
 	'page.notFilled': 'Сторінку ще не заповнено.',
+	'rules.contents': 'Зміст',
 
 	'shop.soon': 'Скоро',
 	'shop.empty': 'Товарів поки немає.',
